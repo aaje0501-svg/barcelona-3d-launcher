@@ -1,0 +1,48 @@
+
+name: Build Barcelona Launcher APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'fc-barcelona-3d-launcher.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project ZIP
+        run: |
+          mkdir project
+          unzip -q fc-barcelona-3d-launcher.zip -d project
+
+      - name: Build APK
+        run: |
+          WRAPPER=$(find project -name gradlew -type f | head -n 1)
+          if [ -z "$WRAPPER" ]; then
+            echo "Gradle wrapper tidak ditemukan dalam ZIP."
+            exit 1
+          fi
+          cd "$(dirname "$WRAPPER")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Barcelona-Launcher-APK
+          path: project/**/build/outputs/apk/debug/*.apk
