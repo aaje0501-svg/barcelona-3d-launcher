@@ -27,6 +27,20 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
+      - name: Generate Debug Keystore
+        run: |
+          WRAPPER=$(find project -name gradlew -type f | head -n 1)
+          PROJECT_DIR=$(dirname "$WRAPPER")
+          keytool -genkeypair -v \
+            -keystore "$PROJECT_DIR/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=ID"
+
       - name: Extract project ZIP
         run: |
           mkdir project
